@@ -1,22 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import AboutProgram from './AboutProgram.jsx';
+import CyberSkills from './CyberSkills.jsx';
+import { admissionsUrl as admissions, collegeUrl as college, cyberProgramUrl as program, programFacts } from './data/cyberProgram.js';
 import './styles.css';
 
-const college = 'https://college.edu.kg';
-const admissions = college + '/admissions';
-const program = college + '/academics/cyber-security';
 const semesters = [
   ['Основы', 'Сети и протоколы, Linux, основы криптографии и английский для IT.'],
   ['Защита систем', 'Сетевая безопасность, безопасность веб-приложений и управление рисками.'],
   ['Атака и защита', 'Этичный хакинг, мониторинг, реагирование на инциденты и форензика.'],
   ['Индустрия', 'Стажировка, дипломный проект и Demo Day.'],
 ];
-const links = [
-  ['О программе', '#about'],
-  ['Учебный план', '#curriculum'],
-  ['Поступление', admissions],
-];
-
 function Header() {
   const [open, setOpen] = useState(false);
 
@@ -27,15 +22,15 @@ function Header() {
         event.currentTarget.querySelector('button').focus();
       }
     }}>
-      <a className="brand" href="#top" aria-label="E|C — на главную">E|C</a>
+      <Link className="brand" to="/" aria-label="E|C — на главную" onClick={() => setOpen(false)}>E|C</Link>
       <button className="menu-toggle" type="button" aria-expanded={open}
         aria-controls="navigation" onClick={() => setOpen(!open)}>
         {open ? 'Закрыть' : 'Меню'}
       </button>
       <nav id="navigation" className={open ? 'nav is-open' : 'nav'} aria-label="Основная навигация">
-        {links.map(([label, href]) => (
-          <a key={href} href={href} onClick={() => setOpen(false)}>{label}{href === admissions && <span aria-hidden='true'> ↗</span>}</a>
-        ))}
+        <NavLink to="/about" onClick={() => setOpen(false)}>О направлении</NavLink>
+        <Link to="/#curriculum" onClick={() => setOpen(false)}>Учебный план</Link>
+        <a href={admissions} onClick={() => setOpen(false)}>Поступление <span aria-hidden="true">↗</span></a>
       </nav>
     </header>
   );
@@ -128,7 +123,7 @@ function Hero() {
           </span>
         </p>
         <p className="hero-detail">Изучай сетевую безопасность, криптографию и расследование инцидентов на практических кейсах.</p>
-        <a className="text-link" href="#curriculum">Учебный план <span aria-hidden="true">↓</span></a>
+        <Link className="text-link" to="/#curriculum">Учебный план <span aria-hidden="true">↓</span></Link>
       </div>
       <button className="network-toggle" type="button" aria-pressed={motionPaused}
         aria-label="Пауза фоновой анимации" title={motionPaused ? 'Продолжить анимацию' : 'Приостановить анимацию'}
@@ -168,10 +163,11 @@ function Program() {
         <h2 id="about-title">О программе</h2>
         <p>На программе кибербезопасности Инженерного колледжа студенты изучают защиту сетей и данных, криптографию и реагирование на инциденты.</p>
         <ul className="facts">
-          {['2 года', '70% практики', 'Очно в Бишкеке', 'Диплом государственного образца'].map((fact) => (
-            <li key={fact}>{fact}</li>
+          {programFacts.map(({ label, value }) => (
+            <li key={label}>{label}<br />{value}</li>
           ))}
         </ul>
+        <Link className="text-link" to="/about">Подробнее о направлении <span aria-hidden="true">↗</span></Link>
       </section>
       <section className="info" id="curriculum" aria-labelledby="curriculum-title">
         <h2 id="curriculum-title">Учебный план</h2>
@@ -191,6 +187,9 @@ function Program() {
 }
 
 function App() {
+  const location = useLocation();
+  const isHome = location.pathname === '/';
+  const isAbout = location.pathname === '/about';
   const [phase, setPhase] = useState(() => (
     window.location.hash || window.matchMedia('(prefers-reduced-motion: reduce)').matches
       ? 'ready'
@@ -212,14 +211,30 @@ function App() {
     };
   }, [phase]);
 
+  useEffect(() => {
+    document.title = isAbout ? 'О направлении «Кибербезопасность» | E|C' : 'Кибербезопасность | E|C Engineering College';
+    if (location.hash === '#curriculum') {
+      document.getElementById('curriculum')?.scrollIntoView();
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [location, isAbout]);
+
   return (
-    <div className={`site is-${phase}`} id="top">
-      <div inert={phase === 'opening'}>
+    <div className={`site ${isHome ? `is-${phase}` : 'is-ready'}${isAbout ? ' is-about' : ''}`} id="top">
+      <div inert={isHome && phase === 'opening'}>
         <Header />
-        <main><Hero /><Program /></main>
+        <main>
+          <Routes>
+            <Route path="/" element={<><Hero /><CyberSkills /><Program /></>} />
+            <Route path="/about" element={<AboutProgram />} />
+            <Route path="/curriculum" element={<Navigate to="/#curriculum" replace />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
         <footer><a className="text-link" href={college}>E|C Engineering College</a></footer>
       </div>
-      {phase !== 'ready' && (
+      {isHome && phase !== 'ready' && (
         <div className="site-intro" inert={phase === 'revealing'} aria-label="Заставка E|C">
           <div className="intro-brand" aria-hidden="true">
             E|C
@@ -232,7 +247,7 @@ function App() {
   );
 }
 
-createRoot(document.getElementById('root')).render(<App />);
+createRoot(document.getElementById('root')).render(<HashRouter><App /></HashRouter>);
 
 
 

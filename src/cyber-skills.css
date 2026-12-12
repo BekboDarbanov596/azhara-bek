@@ -1,0 +1,40 @@
+.cyber-skills {
+  position: relative;
+  background: #ede7e0;
+}
+
+.cyber-skills-description {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.cyber-skills-panel {
+  overflow: hidden;
+}
+
+.cyber-skills-panel img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cyber-skills-panel-right {
+  display: none;
+}
+
+@media (max-width: 650px) {
+  .cyber-skills-panel img {
+    width: 200%;
+  }
+
+  .cyber-skills-panel-right {
+    display: block;
+  }
+
+  .cyber-skills-panel-right img {
+    transform: translateX(-50%);
+  }
+}
