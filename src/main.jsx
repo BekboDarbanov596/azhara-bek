@@ -41,71 +41,102 @@ function Header() {
   );
 }
 
+const networkRoutes = [
+  'M0 233H280L349 302H523L624 201H839L924 286H1123L1207 202H1600',
+  'M0 601H223L270 554H474L569 649H836L932 553H1178L1254 629H1600',
+  'M94 159H335L400 224H460',
+  'M1111 632H1206L1268 694H1488',
+  'M470 455H564L657 362H703',
+  'M897 419H1008L1082 345H1160',
+  'M0 683H369L448 604H533',
+  'M1060 151H1298L1360 89H1600',
+];
+// Horizontal portions of the routes in the 1600 × 800 viewBox.
+const networkLanes = [[0, 233, 280], [1207, 202, 1600], [0, 601, 223], [1254, 629, 1600]];
+
 function Hero() {
-  const [replay, setReplay] = useState(0);
+  const [motionPaused, setMotionPaused] = useState(false);
 
   return (
-    <section className="hero" aria-labelledby="hero-title">
-      <div key={replay} className={replay ? 'cover-scene manual-replay' : 'cover-scene'} aria-hidden="true">
-        <img className="cover-art" src={import.meta.env.BASE_URL + 'cyber-cover.png'}
-          alt="" width="1672" height="941" fetchPriority="high" />
-        <div className="cover-sun" />
-        <div className="cover-mountains">
-          <img src={import.meta.env.BASE_URL + 'cyber-mountains.webp'} alt="" />
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-            <path pathLength="1" vectorEffect="non-scaling-stroke"
-              d="M2 43 6 37 10 37 14 31 18 32 22 29 26 24 30 19 34 12 36 7 38 7 40 11 44 16 48 21 52 26 56 25 60 31 64 27 68 25 72 19 76 23 80 19 84 20 88 15 92 13 94 16 96 13 98 19" />
-          </svg>
-        </div>
-        <div className="cover-person cover-standing">
-          <img src={import.meta.env.BASE_URL + 'cyber-standing.webp'} alt="" />
-        </div>
-        <div className="cover-person cover-seated">
-          <img src={import.meta.env.BASE_URL + 'cyber-seated.webp'} alt="" />
-        </div>
-        <svg className="cover-lettering" viewBox="0 0 1672 941" preserveAspectRatio="none">
-          <defs>
-            <mask id="security-ink" maskUnits="userSpaceOnUse" x="0" y="455" width="780" height="255">
-              <rect x="0" y="455" width="780" height="255" fill="white" />
-              <g className="ink-paths" fill="none" stroke="black" strokeLinecap="round" strokeLinejoin="round">
-                <path id="ink-first" pathLength="1" strokeWidth="55" d="M216 525Q270 446 201 484Q129 521 78 577Q68 592 153 587Q253 586 184 628Q121 673 62 688" />
-                <path id="ink-word" pathLength="1" strokeWidth="47" d="M177 634Q209 590 272 563Q319 544 277 582L220 621Q179 655 268 620L330 555Q380 511 328 583Q298 628 372 592L416 540Q455 509 417 576Q400 611 465 573L512 529Q536 502 494 567L483 586Q493 566 561 525L525 581Q514 602 570 569L625 484L574 568Q550 601 619 563L666 525L633 580Q640 599 716 530L625 683" />
-                <path pathLength="1" strokeWidth="34" d="M535 520L655 499M556 496L563 486" />
-                <path id="ink-underline" pathLength="1" strokeWidth="30" d="M286 685Q458 634 757 605" />
-              </g>
-            </mask>
-          </defs>
-          <g className="cyber-letters">
-            <rect x="42" y="186" width="137" height="370" />
-            <rect x="179" y="186" width="144" height="370" />
-            <rect x="323" y="186" width="135" height="370" />
-            <rect x="458" y="186" width="111" height="370" />
-            <rect x="569" y="186" width="137" height="370" />
+    <section className={motionPaused ? 'hero is-network-paused' : 'hero'} aria-labelledby="hero-title">
+      <div className="hero-network" aria-hidden="true">
+        <svg className="network-board" viewBox="0 0 1600 800" preserveAspectRatio="none" focusable="false">
+          <g className="network-traces">
+            {networkRoutes.map((d) => <path key={d} d={d} />)}
           </g>
-          <rect className="security-paper" x="30" y="463" width="745" height="245" mask="url(#security-ink)" />
-          <g className="ink-tip" fill="none" strokeLinecap="round">
-            <use href="#ink-first" />
-            <use href="#ink-word" />
-            <use href="#ink-underline" />
+          <g className="network-nodes">
+            <circle cx="460" cy="224" r="5" />
+            <circle cx="470" cy="455" r="5" />
+            <circle cx="1111" cy="632" r="5" />
+            <circle cx="1160" cy="345" r="5" />
+            <circle cx="349" cy="302" r="3" />
+            <circle cx="1360" cy="89" r="4" />
           </g>
+          <path className="network-corners" d="M475 148v-21h21m629 21v-21h-21M475 681v21h21m629-21v21h-21" />
         </svg>
-        <svg className="signal-lines" viewBox="0 0 1672 941" preserveAspectRatio="none">
-          <path pathLength="1" d="M766 503h52l52-52h134" />
-          <path pathLength="1" d="M1497 245l58-56h54" />
-        </svg>
+        <div className="network-flow">
+          {networkLanes.map(([x, y, end]) => (
+            <span className="network-lane" key={y} style={{
+              left: `${x / 16}%`,
+              top: `${y / 8}%`,
+              width: `${(end - x) / 16}%`,
+            }}><span /></span>
+          ))}
+        </div>
       </div>
+
       <div className="hero-copy">
         <h1 id="hero-title">
-          <span className="eyebrow">Кибербезопасность</span>
-          <span className="hero-word" lang="en">CYBER <em>Security</em></span>
+          <span className="hero-eyebrow">Кибербезопасность в E|C</span>
+          <span className="hero-word" aria-hidden="true" lang="en">CYBER</span>
         </h1>
-        <p>Научись защищать данные, сети<br className="wide-break" /> и цифровые сервисы.</p>
-        <div className="actions">
-          <a className="primary" href={admissions}>Поступить <span aria-hidden="true">↗</span></a>
-          <a className="text-link" href="#curriculum">Учебный план <span aria-hidden="true">↓</span></a>
-          <button className="replay" type="button" onClick={() => setReplay((run) => run + 1)} aria-label="Повторить анимацию обложки">↻</button>
-        </div>
+        <p className="hero-facts">2 года обучения · Очно в Бишкеке</p>
+        <a className="primary" href={admissions}>Подать заявку <span aria-hidden="true">↗</span></a>
       </div>
+
+      <div className="hero-portrait">
+        <div className="portrait-reveal">
+          <img src={import.meta.env.BASE_URL + 'cyber-students-portrait.webp'} alt="Двое студентов с ноутбуком и блокнотом"
+            width="1000" height="1500" fetchPriority="high" />
+        </div>
+        <div className="portrait-beam" aria-hidden="true" />
+      </div>
+
+      <div className="hero-summary">
+        <svg className="summary-emblem" viewBox="0 0 230 178" aria-hidden="true" focusable="false">
+          <g className="emblem-contours">
+            <path d="M10 131C32 128 42 95 54 73 72 40 96 20 137 22c34 2 56 22 75 16" />
+            <path d="M20 145c24-7 36-33 48-57 15-30 37-52 69-53 31-1 48 18 72 13" />
+            <path d="M40 153c19-15 26-40 40-65 14-25 31-39 57-39 27 0 42 14 70 13" />
+            <path d="M61 160c15-16 20-45 33-67 10-15 25-29 44-29 26 0 37 14 63 12" />
+            <path d="M81 160c12-17 15-39 26-57 8-13 18-24 33-24 20 0 30 13 54 11" />
+            <path d="M144 95c17 0 30 12 44 10m-91 56c9-13 12-27 16-36" />
+            <path d="M155 110c9 4 16 10 27 10m-65 44c6-11 8-20 10-31" />
+            <path d="M184 150h22m-11-11v22M18 83h16m-8-8v16" />
+            <circle cx="212" cy="38" r="3" />
+            <circle cx="40" cy="153" r="2.5" />
+          </g>
+          <path className="emblem-keyhole" d="M135 89a14 14 0 0 1 8 25l6 23h-27l6-23a14 14 0 0 1 7-25Z" />
+        </svg>
+        <p className="hero-lead">
+          <span>Распознавай атаки.</span>
+          <span>Защищай данные.
+            <svg className="summary-underline" viewBox="0 0 300 14" preserveAspectRatio="none"
+              aria-hidden="true" focusable="false">
+              <path d="M3 10Q125 1 294 5M48 12Q169 5 229 7" />
+            </svg>
+          </span>
+        </p>
+        <p className="hero-detail">Изучай сетевую безопасность, криптографию и расследование инцидентов на практических кейсах.</p>
+        <a className="text-link" href="#curriculum">Учебный план <span aria-hidden="true">↓</span></a>
+      </div>
+      <button className="network-toggle" type="button" aria-pressed={motionPaused}
+        aria-label="Пауза фоновой анимации" title={motionPaused ? 'Продолжить анимацию' : 'Приостановить анимацию'}
+        onClick={() => setMotionPaused(!motionPaused)}>
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          {motionPaused ? <path d="m7 4 9 6-9 6z" /> : <path d="M7 5v10m6-10v10" />}
+        </svg>
+      </button>
     </section>
   );
 }
@@ -160,11 +191,43 @@ function Program() {
 }
 
 function App() {
+  const [phase, setPhase] = useState(() => (
+    window.location.hash || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'ready'
+      : 'opening'
+  ));
+
+  useEffect(() => {
+    if (phase === 'ready') return;
+    const opening = phase === 'opening';
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function stopOnReducedMotion(event) {
+      if (event.matches) setPhase('ready');
+    }
+    const timer = window.setTimeout(() => setPhase(opening ? 'revealing' : 'ready'), opening ? 3300 : 4220);
+    motion.addEventListener('change', stopOnReducedMotion);
+    return () => {
+      window.clearTimeout(timer);
+      motion.removeEventListener('change', stopOnReducedMotion);
+    };
+  }, [phase]);
+
   return (
-    <div className="site" id="top">
-      <Header />
-      <main><Hero /><Program /></main>
-      <footer><a className="text-link" href={college}>E|C Engineering College</a></footer>
+    <div className={`site is-${phase}`} id="top">
+      <div inert={phase === 'opening'}>
+        <Header />
+        <main><Hero /><Program /></main>
+        <footer><a className="text-link" href={college}>E|C Engineering College</a></footer>
+      </div>
+      {phase !== 'ready' && (
+        <div className="site-intro" inert={phase === 'revealing'} aria-label="Заставка E|C">
+          <div className="intro-brand" aria-hidden="true">
+            E|C
+            <span />
+          </div>
+          <button className="intro-skip" type="button" onClick={() => setPhase('revealing')}>Пропустить <span aria-hidden="true">↗</span></button>
+        </div>
+      )}
     </div>
   );
 }
