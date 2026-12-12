@@ -47,58 +47,59 @@ function Hero() {
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div key={replay} className={replay ? 'cover-scene manual-replay' : 'cover-scene'} aria-hidden="true">
-        <img className="cover-art" src={import.meta.env.BASE_URL + 'cyber-cover.png'}
-          alt="" width="1672" height="941" fetchPriority="high" />
-        <div className="cover-sun" />
-        <div className="cover-mountains">
-          <img src={import.meta.env.BASE_URL + 'cyber-mountains.webp'} alt="" />
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-            <path pathLength="1" vectorEffect="non-scaling-stroke"
-              d="M2 43 6 37 10 37 14 31 18 32 22 29 26 24 30 19 34 12 36 7 38 7 40 11 44 16 48 21 52 26 56 25 60 31 64 27 68 25 72 19 76 23 80 19 84 20 88 15 92 13 94 16 96 13 98 19" />
+        <div className="cover-type">
+          <img className="cover-art" src={import.meta.env.BASE_URL + 'cyber-cover.png'}
+            alt="" width="1672" height="941" fetchPriority="high" />
+          <svg className="cover-lettering" viewBox="0 0 1672 941" preserveAspectRatio="none">
+            <defs>
+              <mask id="security-ink" maskUnits="userSpaceOnUse" x="0" y="455" width="780" height="255">
+                <rect x="0" y="455" width="780" height="255" fill="white" />
+                <g className="ink-paths" fill="none" stroke="black" strokeLinecap="round" strokeLinejoin="round">
+                  <path id="ink-first" pathLength="1" strokeWidth="55" d="M216 525Q270 446 201 484Q129 521 78 577Q68 592 153 587Q253 586 184 628Q121 673 62 688" />
+                  <path id="ink-word" pathLength="1" strokeWidth="47" d="M177 634Q209 590 272 563Q319 544 277 582L220 621Q179 655 268 620L330 555Q380 511 328 583Q298 628 372 592L416 540Q455 509 417 576Q400 611 465 573L512 529Q536 502 494 567L483 586Q493 566 561 525L525 581Q514 602 570 569L625 484L574 568Q550 601 619 563L666 525L633 580Q640 599 716 530L625 683" />
+                  <path pathLength="1" strokeWidth="34" d="M535 520L655 499M556 496L563 486" />
+                  <path id="ink-underline" pathLength="1" strokeWidth="30" d="M286 685Q458 634 757 605" />
+                </g>
+              </mask>
+            </defs>
+            <g className="cyber-letters">
+              <rect x="42" y="186" width="137" height="370" />
+              <rect x="179" y="186" width="144" height="370" />
+              <rect x="323" y="186" width="135" height="370" />
+              <rect x="458" y="186" width="111" height="370" />
+              <rect x="569" y="186" width="137" height="370" />
+            </g>
+            <rect className="security-paper" x="30" y="463" width="745" height="245" mask="url(#security-ink)" />
+            <g className="ink-tip" fill="none" strokeLinecap="round">
+              <use href="#ink-first" />
+              <use href="#ink-word" />
+              <use href="#ink-underline" />
+            </g>
           </svg>
         </div>
-        <div className="cover-person cover-standing">
-          <img src={import.meta.env.BASE_URL + 'cyber-standing.webp'} alt="" />
+        <div className="cover-collage">
+          <div className="cover-sun" />
+          <div className="cover-mountains">
+            <img src={import.meta.env.BASE_URL + 'cyber-mountains.webp'} alt="" />
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+              <path pathLength="1" vectorEffect="non-scaling-stroke"
+                d="M2 43 6 37 10 37 14 31 18 32 22 29 26 24 30 19 34 12 36 7 38 7 40 11 44 16 48 21 52 26 56 25 60 31 64 27 68 25 72 19 76 23 80 19 84 20 88 15 92 13 94 16 96 13 98 19" />
+            </svg>
+          </div>
+          <div className="cover-person cover-standing">
+            <img src={import.meta.env.BASE_URL + 'cyber-standing.webp'} alt="" />
+          </div>
+          <div className="cover-person cover-seated">
+            <img src={import.meta.env.BASE_URL + 'cyber-seated.webp'} alt="" />
+          </div>
+          <svg className="signal-lines" viewBox="0 0 1672 941" preserveAspectRatio="none">
+            <path pathLength="1" d="M766 503h52l52-52h134" />
+            <path pathLength="1" d="M1497 245l58-56h54" />
+          </svg>
         </div>
-        <div className="cover-person cover-seated">
-          <img src={import.meta.env.BASE_URL + 'cyber-seated.webp'} alt="" />
-        </div>
-        <svg className="cover-lettering" viewBox="0 0 1672 941" preserveAspectRatio="none">
-          <defs>
-            <mask id="security-ink" maskUnits="userSpaceOnUse" x="0" y="455" width="780" height="255">
-              <rect x="0" y="455" width="780" height="255" fill="white" />
-              <g className="ink-paths" fill="none" stroke="black" strokeLinecap="round" strokeLinejoin="round">
-                <path id="ink-first" pathLength="1" strokeWidth="55" d="M216 525Q270 446 201 484Q129 521 78 577Q68 592 153 587Q253 586 184 628Q121 673 62 688" />
-                <path id="ink-word" pathLength="1" strokeWidth="47" d="M177 634Q209 590 272 563Q319 544 277 582L220 621Q179 655 268 620L330 555Q380 511 328 583Q298 628 372 592L416 540Q455 509 417 576Q400 611 465 573L512 529Q536 502 494 567L483 586Q493 566 561 525L525 581Q514 602 570 569L625 484L574 568Q550 601 619 563L666 525L633 580Q640 599 716 530L625 683" />
-                <path pathLength="1" strokeWidth="34" d="M535 520L655 499M556 496L563 486" />
-                <path id="ink-underline" pathLength="1" strokeWidth="30" d="M286 685Q458 634 757 605" />
-              </g>
-            </mask>
-          </defs>
-          <g className="cyber-letters">
-            <rect x="42" y="186" width="137" height="370" />
-            <rect x="179" y="186" width="144" height="370" />
-            <rect x="323" y="186" width="135" height="370" />
-            <rect x="458" y="186" width="111" height="370" />
-            <rect x="569" y="186" width="137" height="370" />
-          </g>
-          <rect className="security-paper" x="30" y="463" width="745" height="245" mask="url(#security-ink)" />
-          <g className="ink-tip" fill="none" strokeLinecap="round">
-            <use href="#ink-first" />
-            <use href="#ink-word" />
-            <use href="#ink-underline" />
-          </g>
-        </svg>
-        <svg className="signal-lines" viewBox="0 0 1672 941" preserveAspectRatio="none">
-          <path pathLength="1" d="M766 503h52l52-52h134" />
-          <path pathLength="1" d="M1497 245l58-56h54" />
-        </svg>
       </div>
       <div className="hero-copy">
-        <h1 id="hero-title">
-          <span className="eyebrow">Кибербезопасность</span>
-          <span className="hero-word" lang="en">CYBER <em>Security</em></span>
-        </h1>
+        <h1 id="hero-title">Кибербезопасность</h1>
         <p>Научись защищать данные, сети<br className="wide-break" /> и цифровые сервисы.</p>
         <div className="actions">
           <a className="primary" href={admissions}>Поступить <span aria-hidden="true">↗</span></a>
