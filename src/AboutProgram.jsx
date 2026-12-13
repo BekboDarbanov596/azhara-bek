@@ -67,7 +67,7 @@ function AboutScene({ setSelection, selection }) {
 function ProgramTopics({ branch, highlighted }) {
   return (
     <section className="about-topic-group" id={`about-topics-${branch.id}`}
-      aria-labelledby={`about-heading-${branch.id}`} data-highlighted={highlighted}>
+      aria-labelledby={`about-heading-${branch.id}`} data-highlighted={highlighted} data-reveal>
       <h2 id={`about-heading-${branch.id}`}>{branch.title}</h2>
       <ul>
         {branch.topics.map(({ title, text }) => (
@@ -90,7 +90,7 @@ export default function AboutProgram() {
             <ProgramTopics key={branch.id} branch={branch} highlighted={selection === branch.id} />
           ))}
         </div>
-        <div className="about-actions">
+        <div className="about-actions" data-reveal>
           <Link className="primary" to="/#curriculum">Учебный план <span aria-hidden="true">↘</span></Link>
           <a className="text-link" href={admissionsUrl}>Подать заявку</a>
           <a className="about-source" href={cyberProgramUrl}>Программа на сайте колледжа <span aria-hidden="true">↗</span></a>

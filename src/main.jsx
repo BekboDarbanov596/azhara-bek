@@ -4,7 +4,9 @@ import { HashRouter, Link, Navigate, Route, Routes, useLocation } from 'react-ro
 import AboutProgram from './AboutProgram.jsx';
 import CyberSkills from './CyberSkills.jsx';
 import { admissionsUrl as admissions, collegeUrl as college, cyberProgramUrl as program, programFacts } from './data/cyberProgram.js';
+import usePageMotion from './usePageMotion.js';
 import './styles.css';
+import './motion.css';
 
 const semesters = [
   ['Основы', 'Сети и протоколы, Linux, основы криптографии и английский для IT.'],
@@ -33,7 +35,7 @@ function Header() {
   const currentPage = `${pathname}${hash}`;
 
   return (
-    <header className="header" onKeyDown={(event) => {
+    <header className="header" data-menu-open={open || undefined} onKeyDown={(event) => {
       if (event.key === 'Escape' && open) {
         setOpen(false);
         menuButton.current.focus();
@@ -57,6 +59,20 @@ function Header() {
       </nav>
       <ApplyLink className="header-apply" />
     </header>
+  );
+}
+
+function SiteLoader({ onSkip, onExit }) {
+  return (
+    <div className="site-loader" onAnimationEnd={onExit} onWheel={onSkip} onTouchMove={onSkip}>
+      <div className="loader-badge" aria-hidden="true">
+        <span className="loader-ring" />
+        <span className="loader-mark">E|C</span>
+      </div>
+      <span className="loader-track" aria-hidden="true" />
+      <p className="loader-status" role="status">Загрузка</p>
+      <button className="loader-skip" type="button" onClick={onSkip}>Пропустить <span aria-hidden="true">↗</span></button>
+    </div>
   );
 }
 
@@ -154,7 +170,8 @@ function Hero() {
           alt="Двое студентов с ноутбуком и блокнотом" width="1000" height="1500" fetchPriority="high" />
       </div>
       <div className="hero-wave" aria-hidden="true" />
-      <Link className="hero-down" to="/#skills" aria-label="К учебным направлениям">
+      <Link className="hero-down" to="/#skills">
+        Чему учат
         <span aria-hidden="true" />
       </Link>
       <ProgramOverview dialog={dialog} trigger={overviewTrigger} />
@@ -165,7 +182,7 @@ function Hero() {
 function Program() {
   return (
     <>
-      <section className="info" id="about" aria-labelledby="about-title">
+      <section className="info" id="about" aria-labelledby="about-title" data-reveal>
         <h2 id="about-title">О программе</h2>
         <p>На программе кибербезопасности Инженерного колледжа студенты изучают защиту сетей и данных, криптографию и реагирование на инциденты.</p>
         <ul className="facts">
@@ -175,7 +192,7 @@ function Program() {
         </ul>
         <Link className="text-link" to="/about">Подробнее о направлении <span aria-hidden="true">↗</span></Link>
       </section>
-      <section className="info" id="curriculum" aria-labelledby="curriculum-title">
+      <section className="info" id="curriculum" aria-labelledby="curriculum-title" data-reveal>
         <h2 id="curriculum-title">Учебный план</h2>
         <ol className="semesters">
           {semesters.map(([title, description], index) => (
@@ -188,11 +205,11 @@ function Program() {
         </ol>
         <a className="text-link" href={program + '#curriculum'}>Подробнее на сайте колледжа</a>
       </section>
-      <section className="info" id="teachers" aria-labelledby="teachers-title">
+      <section className="info" id="teachers" aria-labelledby="teachers-title" data-reveal>
         <h2 id="teachers-title">Преподаватели</h2>
         <a className="text-link" href={program}>Страница направления на сайте колледжа <span aria-hidden="true">↗</span></a>
       </section>
-      <section className="info" id="projects" aria-labelledby="projects-title">
+      <section className="info" id="projects" aria-labelledby="projects-title" data-reveal>
         <h2 id="projects-title">Проекты</h2>
         <p>На программе студенты готовят проект по аудиту сети, выполняют дипломный проект и представляют свою работу на Demo Day.</p>
       </section>
@@ -201,6 +218,7 @@ function Program() {
 }
 
 function App() {
+  const site = useRef(null);
   const location = useLocation();
   const isAbout = location.pathname === '/about';
   const isHome = location.pathname === '/';
@@ -208,6 +226,16 @@ function App() {
     isHome && !location.hash && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
   ));
   const introVisible = isIntroducing && isHome && !location.hash;
+  usePageMotion(site, location.pathname);
+
+  function focusHomeLink() {
+    site.current?.querySelector('.brand')?.focus({ preventScroll: true });
+  }
+
+  function skipIntro(event) {
+    setIsIntroducing(false);
+    if (event.type === 'click' && event.detail === 0) focusHomeLink();
+  }
 
   useEffect(() => {
     if (!isHome || location.hash) setIsIntroducing(false);
@@ -222,11 +250,20 @@ function App() {
   }, [location, isAbout, isHome]);
 
   return (
-    <div className={`site${isAbout ? ' is-about' : ''}${introVisible ? ' is-introducing' : ''}`} id="top"
-      onFocusCapture={introVisible ? () => setIsIntroducing(false) : undefined}
+    <div className={`site${isAbout ? ' is-about' : ''}${introVisible ? ' is-introducing' : ''}`} id="top" ref={site}
+      onFocusCapture={introVisible ? (event) => {
+        if (!event.target.closest('.site-loader')) setIsIntroducing(false);
+      } : undefined}
+      onKeyDown={introVisible ? (event) => {
+        if (event.key === 'Escape') skipIntro(event);
+      } : undefined}
       onAnimationEnd={introVisible ? (event) => {
         if (event.target === event.currentTarget && event.animationName === 'hero-intro-focus') setIsIntroducing(false);
       } : undefined}>
+      {introVisible && <SiteLoader onSkip={skipIntro} onExit={(event) => {
+        if (event.target === event.currentTarget && event.animationName === 'site-loader-exit' &&
+          event.currentTarget.contains(document.activeElement)) focusHomeLink();
+      }} />}
       <Header />
       <main>
         <Routes>
@@ -236,7 +273,7 @@ function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-      <footer id="contacts" aria-labelledby="contacts-title">
+      <footer id="contacts" aria-labelledby="contacts-title" data-reveal>
         <h2 id="contacts-title">Контакты</h2>
         <a className="text-link" href={college}>E|C Engineering College <span aria-hidden="true">↗</span></a>
       </footer>

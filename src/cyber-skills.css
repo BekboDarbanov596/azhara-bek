@@ -1,12 +1,31 @@
 .cyber-skills {
-  --skills-pixel: var(--reference-pixel);
+  --skills-width: min(var(--content-width), 72rem);
+  --skills-pixel: calc(var(--skills-width) / 1086);
+  --skills-top-trim: 32;
+  background: var(--skills-surface);
+  scroll-margin-top: var(--header-height);
+}
+.skills-title {
+  margin: 0;
+  padding: clamp(1.1rem, 2.7vw, 1.65rem) var(--gutter) .2rem;
+  font-size: clamp(1.75rem, 3vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -.055em;
+  text-align: center;
+}
+.skills-scroll-hint, .skills-scroll-track { display: none; }
+.skills-scene {
   position: relative;
   isolation: isolate;
   overflow: hidden;
+}
+.skills-spread {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  aspect-ratio: 1086 / 802;
-  background: var(--page-surface);
+  width: var(--skills-width);
+  margin-inline: auto;
+  aspect-ratio: 1086 / 770;
 }
 .skills-landscape {
   position: absolute;
@@ -20,6 +39,7 @@
   mask-image: linear-gradient(transparent, #000 62%);
 }
 .skills-landscape-mobile { display: none; }
+.skills-meadow { mask-image: linear-gradient(transparent 79%, #000 96%); }
 .skills-grass {
   z-index: 1;
   pointer-events: none;
@@ -32,7 +52,7 @@
 .skills-branch {
   position: absolute;
   display: block;
-  top: calc(71 * var(--skills-pixel));
+  top: calc((71 - var(--skills-top-trim)) * var(--skills-pixel));
   left: calc(205 * var(--skills-pixel));
   width: calc(310 * var(--skills-pixel));
   height: calc(504 * var(--skills-pixel));
@@ -42,7 +62,7 @@
   transform-origin: top center;
 }
 .skills-panel:last-child .skills-branch {
-  top: calc(94 * var(--skills-pixel));
+  top: calc((94 - var(--skills-top-trim)) * var(--skills-pixel));
   left: calc(-20 * var(--skills-pixel));
   height: calc(492 * var(--skills-pixel));
   transform: scaleX(-1) skewX(-9.8deg);
@@ -87,7 +107,7 @@
 .skills-group { margin: 0; padding: 0; list-style: none; }
 .skill {
   position: absolute;
-  top: calc(var(--skill-top) * var(--skills-pixel));
+  top: calc((var(--skill-top) - var(--skills-top-trim)) * var(--skills-pixel));
   left: calc(var(--skill-left) * var(--skills-pixel));
   font-size: calc(24 * var(--skills-pixel));
   font-weight: 800;
@@ -161,10 +181,131 @@
 @media (max-width: 560px) {
   .cyber-skills {
     --skills-pixel: calc(100cqw / 543);
+  }
+  .skills-spread {
     grid-template-columns: 1fr;
     aspect-ratio: auto;
   }
-  .skills-panel { aspect-ratio: 543 / 755; overflow: hidden; isolation: isolate; }
+  .skills-panel { aspect-ratio: 543 / 723; overflow: hidden; isolation: isolate; }
   .skills-landscape { display: none; }
   .skills-landscape-mobile { display: block; }
+}
+
+@property --skills-scroll-progress {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@media screen and (min-height: 30rem) and (prefers-reduced-motion: no-preference) {
+  .cyber-skills {
+    --skills-heading-height: clamp(5rem, 12svh, 6.5rem);
+    --skills-art-height: calc(100svh - var(--skills-heading-height));
+    --skills-width: min(var(--content-width), 72rem, var(--skills-art-height) * 1086 / 770);
+    --skills-travel: clamp(42rem, 110svh, 76rem);
+    min-height: calc(100svh + var(--skills-travel));
+    scroll-margin-top: 0;
+  }
+  .skills-stage {
+    /* Finish the scene before the sticky frame starts leaving the viewport. */
+    --skills-reveal-progress: min(1, var(--skills-scroll-progress, 0) / .9);
+    position: sticky;
+    top: 0;
+    display: grid;
+    grid-template-rows: var(--skills-heading-height) minmax(0, 1fr);
+    height: 100svh;
+    transition: --skills-scroll-progress 110ms linear;
+  }
+  .skills-heading {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: .35rem;
+    padding-inline: var(--gutter);
+  }
+  .skills-title { padding: 0; }
+  .skills-scroll-hint {
+    display: block;
+    margin: 0;
+    color: #62534a;
+    font-size: .75rem;
+    font-weight: 650;
+    text-align: center;
+  }
+  .skills-scroll-hint > :nth-child(2),
+  [data-scene-complete] .skills-scroll-hint > :first-child { display: none; }
+  [data-scene-complete] .skills-scroll-hint > :nth-child(2) { display: inline; }
+  .skills-scroll-track {
+    display: block;
+    width: 3.75rem;
+    height: 2px;
+    margin-top: .1rem;
+    background: #68564a3b;
+  }
+  .skills-scroll-track::before {
+    content: '';
+    display: block;
+    height: 100%;
+    background: #554235;
+    transform-origin: left;
+    scale: var(--skills-reveal-progress) 1;
+  }
+  .skills-scene {
+    display: grid;
+    align-items: end;
+    --scene-progress: var(--skills-reveal-progress);
+  }
+  .skills-branch {
+    --branch-growth: clamp(0, (var(--scene-progress) - .025) / .32, 1);
+    clip-path: inset(calc((1 - var(--branch-growth)) * 100%) 0 0);
+  }
+  .skill {
+    --label-progress: clamp(0, (var(--scene-progress) - var(--label-start)) / .14, 1);
+    opacity: var(--label-progress);
+    translate: 0 calc((1 - var(--label-progress)) * 10px);
+  }
+  .skills-group > :nth-child(1) { --label-start: .28; }
+  .skills-group > :nth-child(2) { --label-start: .215; }
+  .skills-group > :nth-child(3) { --label-start: .15; }
+  .skill-rule { scale: var(--label-progress) 1; transform-origin: right; }
+  .skills-panel:last-child .skill-rule { transform-origin: left; }
+
+  .skills-seat {
+    --seat-entry-x: calc(-265 * var(--skills-pixel));
+    --seat-progress: clamp(0, (var(--scene-progress) - .30) / .31, 1);
+    opacity: var(--seat-progress);
+    translate: calc((1 - var(--seat-progress)) * var(--seat-entry-x))
+      calc((1 - var(--seat-progress)) * 88 * var(--skills-pixel));
+  }
+  .skills-panel:last-child .skills-seat { --seat-entry-x: calc(265 * var(--skills-pixel)); }
+  .skills-meadow, .skills-grass {
+    --grass-progress: clamp(0, (var(--scene-progress) - .54) / .25, 1);
+    opacity: var(--grass-progress);
+    clip-path: inset(calc(100% - 23% * var(--grass-progress)) 0 0);
+  }
+  .skills-mountains {
+    --mountain-progress: clamp(0, (var(--scene-progress) - .69) / .31, 1);
+    opacity: var(--mountain-progress);
+    mask-image: linear-gradient(transparent, #000 62%), linear-gradient(to right, #000 42%, transparent 57%);
+    mask-size: 100% 100%, 250% 100%;
+    mask-position: center, calc(100% - 100% * var(--mountain-progress)) center;
+    mask-composite: intersect;
+  }
+}
+
+@media screen and (max-width: 560px) and (min-height: 30rem) and (prefers-reduced-motion: no-preference) {
+  .cyber-skills {
+    --skills-width: min(100cqw, var(--skills-art-height) * 543 / 723);
+    --skills-pixel: calc(var(--skills-width) / 543);
+    --skills-travel: clamp(72rem, 180svh, 108rem);
+  }
+  .skills-panel { grid-area: 1 / 1; }
+  .skills-panel:first-child {
+    --scene-progress: min(1, var(--skills-reveal-progress) / .43);
+    opacity: clamp(0, (.53 - var(--skills-reveal-progress)) / .08, 1);
+  }
+  .skills-panel:last-child {
+    --scene-progress: clamp(0, (var(--skills-reveal-progress) - .50) / .50, 1);
+    opacity: clamp(0, (var(--skills-reveal-progress) - .45) / .08, 1);
+  }
 }
