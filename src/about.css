@@ -1,8 +1,3 @@
-.is-about .header .nav a[aria-current="page"] {
-  text-decoration: underline;
-  text-underline-offset: .4em;
-}
-
 .about-scene {
   position: relative;
   isolation: isolate;

@@ -1,40 +1,170 @@
 .cyber-skills {
+  --skills-pixel: var(--reference-pixel);
   position: relative;
-  background: #ede7e0;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  aspect-ratio: 1086 / 802;
+  background: var(--page-surface);
 }
-
-.cyber-skills-description {
+.skills-landscape {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  z-index: -1;
+  inset: auto 0 0;
+  width: 100%;
+  height: 88%;
+  object-fit: cover;
+  object-position: center bottom;
+  filter: saturate(.4);
+  mask-image: linear-gradient(transparent, #000 62%);
 }
-
-.cyber-skills-panel {
-  overflow: hidden;
+.skills-landscape-mobile { display: none; }
+.skills-grass {
+  z-index: 1;
+  pointer-events: none;
+  mask-image: linear-gradient(
+    transparent calc(100% - 67 * var(--skills-pixel)),
+    #000 calc(100% - 44 * var(--skills-pixel))
+  );
 }
-
-.cyber-skills-panel img {
+.skills-panel { position: relative; }
+.skills-branch {
+  position: absolute;
+  display: block;
+  top: calc(71 * var(--skills-pixel));
+  left: calc(205 * var(--skills-pixel));
+  width: calc(310 * var(--skills-pixel));
+  height: calc(504 * var(--skills-pixel));
+  object-fit: fill;
+  filter: saturate(.4);
+  transform: skewX(-3deg);
+  transform-origin: top center;
+}
+.skills-panel:last-child .skills-branch {
+  top: calc(94 * var(--skills-pixel));
+  left: calc(-20 * var(--skills-pixel));
+  height: calc(492 * var(--skills-pixel));
+  transform: scaleX(-1) skewX(-9.8deg);
+}
+.skills-seat {
+  --chair-leg: 34% 55%;
+  --rear-leg: 21% 37%;
+  --shoe-contact: 74% 70%;
+  position: absolute;
+  bottom: calc(55 * var(--skills-pixel));
+  left: calc(58 * var(--skills-pixel));
+  width: calc(210.5 * var(--skills-pixel));
+  height: calc(307 * var(--skills-pixel));
+}
+.skills-panel:last-child .skills-seat {
+  --chair-leg: 64% 55%;
+  --rear-leg: 81% 36%;
+  --shoe-contact: 38% 69%;
+  right: calc(56 * var(--skills-pixel));
+  left: auto;
+  width: calc(216 * var(--skills-pixel));
+}
+.skills-seat::before {
+  content: '';
+  position: absolute;
+  inset: auto -11% calc(-11 * var(--skills-pixel));
+  height: calc(49 * var(--skills-pixel));
+  background:
+    radial-gradient(ellipse 9% 19% at var(--chair-leg), #18130dbf, transparent),
+    radial-gradient(ellipse 8% 17% at var(--rear-leg), #18130d9e, transparent),
+    radial-gradient(ellipse 22% 24% at var(--shoe-contact), #18130da3, transparent),
+    radial-gradient(ellipse 51% 48% at 50% 57%, #18130d56, transparent);
+}
+.skills-student {
+  position: relative;
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: contain;
+  filter: saturate(.4);
+}
+.skills-group { margin: 0; padding: 0; list-style: none; }
+.skill {
+  position: absolute;
+  top: calc(var(--skill-top) * var(--skills-pixel));
+  left: calc(var(--skill-left) * var(--skills-pixel));
+  font-size: calc(24 * var(--skills-pixel));
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -.055em;
+}
+.skill-rule {
+  position: absolute;
+  top: calc(var(--rule-top) * var(--skills-pixel));
+  left: calc(var(--rule-left) * var(--skills-pixel));
+  width: calc(var(--rule-width) * var(--skills-pixel));
+  min-height: 1px;
+  background: linear-gradient(90deg, transparent, #352e29 96%);
+}
+.skill-rule::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: calc(9 * var(--skills-pixel));
+  aspect-ratio: 1;
+  border: max(1px, 1.5 * var(--skills-pixel)) solid #191615;
+  background: #f8eee8;
+  transform: translate(50%, -50%);
+}
+.skills-panel:last-child .skill-rule { background: linear-gradient(90deg, #352e29 4%, transparent); }
+.skills-panel:last-child .skill-rule::after { left: 0; right: auto; transform: translate(-50%, -50%); }
+.skill-networks {
+  --skill-left: 179;
+  --skill-top: 94;
+  --rule-left: 3;
+  --rule-top: 60;
+  --rule-width: 122;
+}
+.skill-applications {
+  --skill-left: 85;
+  --skill-top: 187;
+  --rule-left: 48;
+  --rule-top: 65;
+  --rule-width: 124;
+}
+.skill-data {
+  --skill-left: 137;
+  --skill-top: 302;
+  --rule-left: 0;
+  --rule-top: 67;
+  --rule-width: 127;
+}
+.skill-cryptography {
+  --skill-left: 223;
+  --skill-top: 101;
+  --rule-left: -10;
+  --rule-top: 51;
+  --rule-width: 134;
+}
+.skill-threats {
+  --skill-left: 351;
+  --skill-top: 192;
+  --rule-left: -119;
+  --rule-top: 60;
+  --rule-width: 182;
+}
+.skill-incidents {
+  --skill-left: 299;
+  --skill-top: 305;
+  --rule-left: -40;
+  --rule-top: 62;
+  --rule-width: 132;
 }
 
-.cyber-skills-panel-right {
-  display: none;
-}
-
-@media (max-width: 650px) {
-  .cyber-skills-panel img {
-    width: 200%;
+@media (max-width: 560px) {
+  .cyber-skills {
+    --skills-pixel: calc(100cqw / 543);
+    grid-template-columns: 1fr;
+    aspect-ratio: auto;
   }
-
-  .cyber-skills-panel-right {
-    display: block;
-  }
-
-  .cyber-skills-panel-right img {
-    transform: translateX(-50%);
-  }
+  .skills-panel { aspect-ratio: 543 / 755; overflow: hidden; isolation: isolate; }
+  .skills-landscape { display: none; }
+  .skills-landscape-mobile { display: block; }
 }
